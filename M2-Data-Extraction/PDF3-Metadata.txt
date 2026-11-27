@@ -1,0 +1,21 @@
+$ pdfinfo -upw '!@#$%^&' patient_report_3.pdf
+Title:           Pathology Report - E. Thompson
+Subject:         Full Blood Count
+Keywords:        pathology, patient report
+Author:          j.malik
+Creator:         Mediroza CMS 1.4.2
+Producer:        Mediroza Lab Reporting Module
+Custom Metadata: yes
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           1
+Encrypted:       yes (print:yes copy:yes change:yes addNotes:yes algorithm:RC4)
+Page size:       595.276 x 841.89 pts (A4)
+Page rot:        0
+File size:       3735 bytes
+Optimized:       no
+PDF version:     1.4
