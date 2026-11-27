@@ -235,8 +235,8 @@ NETWORKWALKS-B084B-WK4-PENETRATION-TESTING/
 |---|---|
 | <img src="M3-Data-Exposure/robots-txt.png" width="700" alt="robots.txt"> | `robots.txt` disclosing `/patient/`, `/staff/` and `/old/` |
 | <img src="M3-Data-Exposure/old-directory-listing.png" width="750" alt="Old directory listing"> | Public `/old/` directory listing exposing `mediroza_db_backup_2019.sql` |
-| [`staff-table.png`](M3-Data-Exposure/staff-table.png) | SQL backup `staff` table structure and records *(contains sensitive lab data — authorized review only)* |
-| [`shareholder-table.png`](M3-Data-Exposure/shareholder-table.png) | SQL backup `shareholders` table structure and records *(contains sensitive lab data — authorized review only)* |
+| <img src="M3-Data-Exposure/staff-table.png" width="750" alt="Staff table"> | SQL backup `staff` table structure and records |
+| <img src="M3-Data-Exposure/shareholder-table.png" width="750" alt="Shareholders table"> | SQL backup `shareholders` table structure and records |
 
 ---
 
