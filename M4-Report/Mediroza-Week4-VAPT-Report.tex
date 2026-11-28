@@ -1,0 +1,461 @@
+% ============================================================
+%  NetworkWalks Week 4 - Mediroza General Hospital
+%  Vulnerability Assessment & Penetration Testing Report
+%  Author: Amir Bhattarai | Batch B084B
+%  Compile: pdflatex Mediroza-Week4-VAPT-Report.tex (run twice)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm,top=2.4cm,bottom=2.2cm,headheight=22pt]{geometry}
+\usepackage{graphicx}
+\graphicspath{{../}{figures/}}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage{rotating}
+\usepackage{microtype}
+\usepackage{setspace}
+
+% ---------- Colours ----------
+\definecolor{nwblue}{HTML}{1F3A5F}
+\definecolor{nwteal}{HTML}{0E7C86}
+\definecolor{critical}{HTML}{B3261E}
+\definecolor{high}{HTML}{C2410C}
+\definecolor{medium}{HTML}{A16207}
+\definecolor{low}{HTML}{2E7D32}
+\definecolor{rulegray}{HTML}{D0D7DE}
+\definecolor{lightgray}{HTML}{F5F7FA}
+\definecolor{footgray}{HTML}{57606A}
+
+% ---------- Hyperlinks ----------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=nwblue,
+  urlcolor=nwteal,
+  citecolor=nwblue,
+  pdftitle={Mediroza General Hospital - Week 4 VAPT Report},
+  pdfauthor={Amir Bhattarai},
+  pdfsubject={Black-box web application penetration test},
+  pdfkeywords={penetration testing, VAPT, Mediroza, NetworkWalks, B084B}
+}
+
+% ---------- Headers and footers ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{nwblue}\textbf{NetworkWalks Academy}}
+\fancyhead[R]{\small\color{nwblue}Week 4 VAPT Report}
+\fancyfoot[L]{\footnotesize\color{footgray}CONFIDENTIAL -- Academic / Training Use}
+\fancyfoot[R]{\footnotesize\color{footgray}Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \footrulewidth\hfill}}
+
+% ---------- Section styling ----------
+\titleformat{\section}
+  {\Large\bfseries\color{nwblue}}
+  {\thesection}{0.6em}{}
+  [\vspace{-0.35em}{\color{rulegray}\rule{\textwidth}{0.6pt}}]
+\titleformat{\subsection}
+  {\large\bfseries\color{nwblue}}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{nwteal}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.5em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.1em}{0.4em}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=2pt}
+
+\captionsetup{font=small,labelfont={bf,color=nwblue},justification=centering}
+\renewcommand{\arraystretch}{1.18}
+
+% ---------- Finding box ----------
+\newcommand{\finding}[4]{%
+\begin{tcolorbox}[breakable,colback=white,colframe=rulegray,boxrule=0.5pt,
+  arc=1pt,left=9pt,right=9pt,top=7pt,bottom=7pt]
+  {\large\bfseries\color{nwblue} #1 -- #2}\\[3pt]
+  {\small\textbf{Severity:} #3 \quad\textbar\quad \textbf{Asset:} #4}
+\end{tcolorbox}
+\vspace{-0.7em}
+}
+
+\newcommand{\severity}[2]{{\bfseries\color{#1}#2}}
+
+% ============================================================
+\begin{document}
+
+% ---------- Title page ----------
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.2cm}
+
+{\small\color{nwblue}\textbf{NETWORKWALKS ACADEMY}}\\[0.4cm]
+{\color{nwblue}\rule{\textwidth}{1.6pt}}\\[0.9cm]
+
+{\Huge\bfseries\color{nwblue} Vulnerability Assessment\\[0.15cm] \& Penetration Testing Report}\\[0.5cm]
+{\Large\color{nwteal} Mediroza General Hospital}\\[0.2cm]
+{\large Web Application Security Assessment}\\[0.9cm]
+
+{\color{rulegray}\rule{0.75\textwidth}{0.5pt}}\\[0.9cm]
+
+\begin{tabular}{@{}>{\bfseries}p{4.6cm}p{9.6cm}@{}}
+Target organization & Mediroza General Hospital \\
+Target URL & \url{https://medirozahospital.com} \\
+Engagement & NetworkWalks Academy -- Week 4 Practical Task \\
+Batch & B084B \\
+Assessment type & Black-box web application penetration test \\
+Assessment window & Five-day task window \\
+Report date & 28 November 2026 \\
+Prepared by & Amir Bhattarai \\
+Classification & Confidential -- Academic / Training Use \\
+\end{tabular}
+
+\vfill
+{\footnotesize\color{footgray}
+This report was prepared for an authorised educational assessment.\\[2pt]
+Do not use these techniques against any system without explicit written permission.}
+\end{titlepage}
+
+% ---------- Document control ----------
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.2cm}X@{}}
+\toprule
+Version & 1.0 -- Final \\
+Prepared by / Tester & Amir Bhattarai -- NetworkWalks \\
+Reviewer & Instructor / Assessor \\
+Status & Final \\
+Evidence basis & Screenshots and project archive supplied by the tester \\
+Report date & 28 November 2026 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.6em}
+This report records the activities and observations from the Week 4 Mediroza General Hospital practical assessment. It distinguishes directly observed evidence from interpretations that require confirmation by the system owner.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Executive Summary}
+
+A black-box web application assessment was carried out against the Mediroza General Hospital website as part of the NetworkWalks Week 4 practical assignment. The assessment focused on externally visible application behaviour, password-protected PDF reports, publicly accessible web paths, and exposed backup material.
+
+The supplied evidence supports three principal security concerns:
+
+\begin{itemize}
+  \item A patient-portal access event that is consistent with a possible authentication bypass caused by unsafe handling of user input. The server-side root cause was not independently verified.
+  \item Successful password recovery against all three protected PDF reports. Two files were recovered with the built-in dictionary; the third required a larger custom wordlist.
+  \item A publicly browsable \texttt{/old/} directory that listed a SQL database backup. The visible backup excerpts included \texttt{staff} and \texttt{shareholders} table structures with salary, personal-identification, and ownership-related fields.
+\end{itemize}
+
+The exposed database backup is the highest-priority issue because a publicly accessible database dump may disclose a broad range of organisational information. The exact severity depends on the authenticity and sensitivity of the records, exposure duration, and whether the backup was accessible without authentication throughout the assessment period. The report therefore rates this finding \textbf{Critical} on a provisional basis, subject to confirmation by the system owner.
+
+\textbf{Overall conclusion:} The evidence indicates material weaknesses in access control, document password protection, public directory configuration, and backup handling. Immediate removal of public backup material, directory-indexing controls, and a review of authentication and document-access controls are recommended.
+
+\section{Scope, Objectives and Limitations}
+
+\subsection{Target and Scope}
+
+\textbf{In-scope target:} \url{https://medirozahospital.com}. The Week 4 assignment brief describes a black-box penetration test of the target web infrastructure. The tester's work and this report are limited to the named target and the evidence included in the project archive.
+
+\subsection{Objectives}
+
+\begin{itemize}
+  \item Identify externally accessible weaknesses in the web application and publicly exposed resources.
+  \item Assess access-control and password-protection behaviour associated with the patient portal and the three PDF reports.
+  \item Identify public directories or backup files that may disclose sensitive organisational information.
+  \item Document evidence, assess likely confidentiality impact, and recommend practical remediation.
+\end{itemize}
+
+\subsection{Engagement Limitations and Testing Restrictions}
+
+The penetration-testing activities were conducted within the boundaries established by the NetworkWalks Week 4 project brief. The assessment was restricted to the specified target domain and its associated web application resources. The following restrictions were observed:
+
+\begin{itemize}
+  \item \textbf{Target restriction:} Testing was limited strictly to the Mediroza General Hospital website and its in-scope resources.
+  \item \textbf{No external system testing:} Systems, networks, servers, or third-party services outside the agreed target were excluded.
+  \item \textbf{No denial-of-service attacks:} Activities intended to disrupt service availability, overload servers, or affect normal website operations were prohibited.
+  \item \textbf{No social engineering:} Phishing, impersonation, manipulation of staff, and other social-engineering techniques were excluded.
+  \item \textbf{No physical security testing:} Physical access attempts or on-site security assessments were outside the project scope.
+  \item \textbf{No unauthorised expansion:} Testing was limited to the activities required by the project milestones, without expanding into unrelated systems or services.
+\end{itemize}
+
+\subsection{Assessment Boundaries}
+
+The assessment focused on externally observable web application behaviour, access controls, PDF protection, publicly accessible directories, and exposed database backups. It excluded internal network, source-code, physical-security, and denial-of-service testing, which would require separate authorisation.
+
+\section{Methodology and Tools}
+
+\subsection{Methodology}
+
+\textbf{Reconnaissance and discovery:} Review of public site information and \texttt{robots.txt} path disclosures, followed by manual review of the listed \texttt{/old/} directory.
+
+\textbf{Application access review:} Review of the patient portal and observation of the reported authentication behaviour following a crafted username input. The report records the observed outcome without asserting an independently proven server-side SQL implementation.
+
+\textbf{Document password assessment:} Hash analysis and password-recovery testing against the three PDF files using NetworkWalks tools. The first two reports were recovered during the initial workflow. The third required a larger custom wordlist after the built-in dictionary did not report a match.
+
+\textbf{Document metadata review:} Review of PDF 3 properties, which displayed the author value \texttt{j.malik} (recorded in the project notes as ``J. Malik''), the creator value \texttt{Mediroza CMS 1.4.2}, and the producer value \texttt{Mediroza Lab Reporting Module}.
+
+\textbf{Exposure review:} Review of the publicly listed SQL backup and the visible table definitions for staff and shareholders. Record-level values are excluded from this report.
+
+\subsection{Tools and Technologies}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.2cm}X@{}}
+\toprule
+\textbf{Tool / Resource} & \textbf{Purpose in this assessment} \\
+\midrule
+Kali Linux / Firefox & Browser-based access, review of web resources, and evidence capture. \\
+NetworkWalks Hash Calculator & Hash extraction and analysis for password-protected PDF files. \\
+NetworkWalks Password Cracker & Dictionary-based password recovery for the three PDF reports. \\
+John the Ripper & Additional attempt against PDF 3; no successful match was reported in that attempt. \\
+Custom wordlist & Larger candidate list used in the successful PDF 3 recovery attempt. \\
+\texttt{pdfinfo} / PDF properties & Inspection of metadata, including the author field on PDF 3. \\
+Manual web directory review & Inspection of \texttt{robots.txt} and the publicly browsable \texttt{/old/} directory. \\
+\bottomrule
+\end{tabularx}
+
+\section{Findings and Proof of Exploitation}
+
+% ---------- F-01 ----------
+\finding{F-01}{Patient portal authentication behaviour consistent with possible SQL injection}
+  {\severity{high}{High -- provisional}}{Patient portal}
+
+\textbf{Description:} The tester reported that submitting a crafted username input containing SQL comment syntax resulted in access to the patient portal. The supplied evidence archive includes a screenshot of the resulting portal session and the three report entries. This is consistent with a possible authentication bypass caused by unsafe handling of user input, but the screenshot alone cannot confirm the exact server-side vulnerability or prove the backend query construction.
+
+\textbf{Security impact:} If unauthenticated users can bypass authentication, they may access restricted portal functions and potentially obtain documents or other patient-related information. The actual impact depends on the authorisation checks applied after login and the data accessible to the compromised session.
+
+\textbf{Recommended remediation:} Use parameterised queries or prepared statements for all database access; never concatenate raw user input into SQL statements; enforce server-side authorisation on every patient and report request; use generic login error messages; implement rate limiting and monitoring for anomalous login attempts; and conduct a code review followed by controlled retesting.
+
+% ---------- F-02 ----------
+\finding{F-02}{Weak password protection on three PDF reports}
+  {\severity{medium}{Medium -- provisional}}{Three password-protected PDF reports}
+
+\textbf{Description:} The evidence archive contains successful recovery screenshots for all three PDF files. PDF 1 and PDF 2 were recovered during the initial dictionary workflow. For PDF 3, the built-in list did not report a match; the tester then used a larger custom wordlist, after which the NetworkWalks tool displayed a successful match. The tester also reported successfully opening PDF 3. Recovered values are intentionally withheld from this report.
+
+\textbf{Security impact:} Password protection that can be defeated by a relatively small candidate dictionary does not provide strong protection if an attacker obtains a copy of the file. The practical impact depends on whether the documents are distributed outside an authenticated portal and on the sensitivity of their contents.
+
+\textbf{Recommended remediation:} Enforce access through authenticated application workflows rather than relying on PDF passwords as the primary control. Where file encryption is required, use strong, unique, randomly generated passwords and a secure separate delivery channel. Review existing documents for predictable or reused passwords and avoid embedding sensitive documents in publicly accessible locations.
+
+% ---------- F-03 ----------
+\finding{F-03}{PDF metadata disclosure}
+  {\severity{low}{Low -- provisional}}{PDF 3 metadata}
+
+\textbf{Description:} The tester inspected PDF 3 properties and observed the author metadata value \texttt{j.malik} (``J. Malik''). The metadata export also showed \texttt{Mediroza CMS 1.4.2} as the creator and \texttt{Mediroza Lab Reporting Module} as the producer. The evidence supports disclosure of these fields only. It does not, by itself, establish the person's role, identity, or access privileges.
+
+\textbf{Security impact:} Document metadata can disclose internal naming conventions, application versions, or author identifiers that may assist reconnaissance. The risk is generally lower than direct exposure of sensitive records, but unnecessary metadata should be removed from documents intended for external distribution.
+
+\textbf{Recommended remediation:} Review document-generation workflows and sanitise author, creator, internal username, file-path, application-version, and other unnecessary metadata before documents are distributed externally.
+
+% ---------- F-04 ----------
+\finding{F-04}{Public directory listing and exposed database backup}
+  {\severity{critical}{Critical -- provisional}}{\texttt{/old/} directory and \path{mediroza_db_backup_2019.sql}}
+
+\textbf{Description:} The tester accessed \texttt{/old/} and observed a directory index listing the file \path{mediroza_db_backup_2019.sql}. The subsequent screenshot shows the SQL backup content rendered in the browser. The visible excerpt includes a \texttt{staff} table definition with salary-related and personal-information fields and a \texttt{shareholders} table definition with ownership-related fields. The backup header identifies it as a Mediroza General Hospital internal database backup generated by the Mediroza CMS 1.4.2 backup module, with a backup date of 2019-08-27.
+
+\textbf{Security impact:} Public availability of a database backup can expose large volumes of historical application and organisational data without requiring application authentication. If the records are genuine, the exposed categories could include employee contact and identification details, salary information, and shareholder ownership information. The backup may also disclose database schema details that help an attacker understand the application.
+
+\textbf{Recommended remediation:} Remove database backups from the public web root; store them in private, access-controlled backup storage; disable directory indexing; verify that direct requests to backup paths are denied; encrypt backups at rest; review web-server logs for prior access; and rotate any credentials or secrets that may have been included in the backup.
+
+% ---------- F-05 ----------
+\finding{F-05}{Sensitive staff and shareholder data structures in the exposed backup}
+  {\severity{high}{High -- subfinding of F-04}}{\texttt{staff} and \texttt{shareholders} tables}
+
+\textbf{Description:} The supplied SQL excerpts show a \texttt{staff} table with fields for employee name, job title, department, email, phone, national identification number, monthly salary, and joining date. Thirty staff records were visible. A separate \texttt{shareholders} table includes shareholder name, ownership percentage, shares held, and share class; ten shareholder records were visible. This confirms the categories of data represented by the table structures; this report does not reproduce individual records.
+
+\textbf{Security impact:} If genuine, this information could facilitate privacy violations, targeted fraud, social engineering, or disclosure of confidential organisational and financial information. F-05 is tracked separately to describe the exposed data categories, but should not be counted as a separate independent exposure from F-04 when calculating aggregate risk.
+
+\textbf{Recommended remediation:} Apply the F-04 backup-removal and access-control measures. Determine precisely what data was exposed, preserve access logs, assess whether credentials or identifiers require rotation, and follow the organisation's incident-response and notification procedures.
+
+\section{Risk Assessment}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{ID} & \textbf{Finding} & \textbf{Severity} & \textbf{Rationale} \\
+\midrule
+F-01 & Portal authentication behaviour & \severity{high}{High (provisional)} & Reported authentication bypass could provide access to restricted portal functions; root cause and session permissions require validation. \\
+\addlinespace[2pt]
+F-02 & PDF password protection & \severity{medium}{Medium (provisional)} & Successful password recovery was demonstrated for all three files; impact depends on file distribution and sensitivity. \\
+\addlinespace[2pt]
+F-03 & PDF metadata disclosure & \severity{low}{Low (provisional)} & Author and application metadata were visible; useful as a reconnaissance clue but does not itself grant access. \\
+\addlinespace[2pt]
+F-04 & Public database backup & \severity{critical}{Critical (provisional)} & Publicly listed SQL backup with staff and shareholder data structures could create broad confidentiality impact if records are genuine. \\
+\addlinespace[2pt]
+F-05 & Staff/shareholder data structures & \severity{high}{High (subfinding)} & Confirms sensitive categories represented in the exposed backup; not counted as an additional independent exposure. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The ratings are provisional and use qualitative judgment based on the supplied evidence. Final severity should be validated against the system owner's risk model, actual data classification, exposure duration, and access logs. F-05 is a descriptive subfinding of F-04 and should not be double-counted.
+
+\section{Recommendations and Remediation}
+
+\subsection*{Priority 1 -- Remove the exposed database backup}
+Remove \path{mediroza_db_backup_2019.sql} from the public web directory immediately. Store backups outside the web root in a restricted repository. Confirm that the file and any duplicate copies cannot be retrieved through HTTP.
+
+\subsection*{Priority 1 -- Disable directory indexing}
+Disable auto-indexing at the web-server level. Configure directory requests without an intended index page to return an access-denied response. Retest \texttt{/old/} and other directories.
+
+\subsection*{Priority 1 -- Review exposure and incident logs}
+Review web access logs for requests to \texttt{/old/} and the SQL backup. Determine exposure duration and whether the file was accessed. Preserve relevant logs and follow incident-response procedures.
+
+\subsection*{Priority 1 -- Review authentication and authorisation}
+Review the patient-portal login implementation for unsafe SQL construction. Use prepared statements, enforce authorisation on each resource request, and validate the fix with approved test cases.
+
+\subsection*{Priority 2 -- Strengthen document protection}
+Use application-level authorisation for patient documents. Avoid predictable passwords and use unique, high-entropy encryption passwords where PDF encryption is necessary.
+
+\subsection*{Priority 2 -- Sanitise PDF metadata}
+Remove unnecessary author identifiers, internal usernames, application-version strings, and file-system details from documents before external release.
+
+\subsection*{Priority 2 -- Review backup hygiene}
+Search the web root and deployment pipeline for \texttt{.sql}, \texttt{.bak}, \texttt{.old}, \texttt{.zip}, \texttt{.tar}, \texttt{.gz}, temporary, and configuration files. Add controls to prevent backups from being published.
+
+\subsection*{Priority 3 -- Retest and monitor}
+After remediation, perform a scoped retest to verify directory access restrictions, authentication controls, document protection, and metadata sanitisation. Add recurring checks for accidental public exposure.
+
+\section{Conclusion}
+
+The Week 4 assessment identified several security weaknesses affecting the Mediroza General Hospital web application and its publicly exposed resources. The submitted evidence records a patient-portal access event consistent with a possible authentication bypass, successful recovery of passwords for three PDF reports, author metadata in PDF 3, and a publicly browsable \texttt{/old/} directory containing a SQL database backup.
+
+The database backup exposure is the most serious finding because the visible SQL excerpts show staff and shareholder data structures. If the records are genuine, this exposure could have substantial confidentiality and privacy consequences. The portal authentication behaviour also warrants prompt technical validation because an authentication bypass could expose restricted functionality.
+
+The organisation should prioritise removal of the public backup, disabling directory indexing, reviewing access logs, and validating the patient portal's authentication implementation. A follow-up assessment should be conducted after remediation to confirm that the issues have been resolved.
+
+\clearpage
+\appendix
+
+\section{Evidence Register}
+
+The figures below are drawn from the supplied project archive. Sensitive values should be retained in a restricted private location; share only the sanitised report with broader audiences.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{M1-Initial-Access/Patient-Portal-Access.png}
+  \caption{Patient portal access evidence captured during the assessment.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth,height=0.72\textheight,keepaspectratio]{M1-Initial-Access/Three-PDF-Reports.png}
+  \caption{Portal view showing the three password-protected PDF report entries.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.72\textheight,keepaspectratio]{figures/PDF1-Password-Recovery.png}
+  \caption{Successful PDF 1 password recovery using the NetworkWalks Password Cracker. Recovered value withheld.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.72\textheight,keepaspectratio]{figures/PDF2-Password-Recovery.png}
+  \caption{Successful PDF 2 password recovery using the NetworkWalks Password Cracker. Recovered value withheld.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth,height=0.72\textheight,keepaspectratio]{figures/PDF3-Password-Recovery.png}
+  \caption{Successful PDF 3 password recovery using a custom wordlist. Recovered value withheld.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.94\linewidth}
+  \small
+  \begin{verbatim}
+$ pdfinfo -upw '********' patient_report_3.pdf
+Title:           Pathology Report - E. Thompson
+Subject:         Full Blood Count
+Keywords:        pathology, patient report
+Author:          j.malik
+Creator:         Mediroza CMS 1.4.2
+Producer:        Mediroza Lab Reporting Module
+Custom Metadata: yes
+Metadata Stream: no
+Tagged:          no
+UserProperties:  no
+Suspects:        no
+Form:            none
+JavaScript:      no
+Pages:           1
+Encrypted:       yes (print:yes copy:yes change:yes addNotes:yes algorithm:RC4)
+Page size:       595.276 x 841.89 pts (A4)
+Page rot:        0
+File size:       3735 bytes
+Optimized:       no
+PDF version:     1.4
+  \end{verbatim}
+  \end{minipage}
+  \caption{PDF 3 metadata export showing the author, creator, producer, and RC4 encryption details.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth,height=0.60\textheight,keepaspectratio]{M3-Data-Exposure/robots-txt.png}
+  \caption{\texttt{robots.txt} discloses the \texttt{/patient/}, \texttt{/staff/}, and \texttt{/old/} paths.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth,height=0.55\textheight,keepaspectratio]{M3-Data-Exposure/old-directory-listing.png}
+  \caption{Public directory listing in \texttt{/old/} displaying \texttt{mediroza\_db\_backup\_2019.sql}.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/staff-structure.png}
+  \caption{Staff table structure observed in the exposed SQL backup. Record-level data is not included in this figure; the source evidence remains in the project archive.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/shareholder-structure.png}
+  \caption{Shareholders table structure observed in the exposed SQL backup. Record-level data is not included in this figure; the source evidence remains in the project archive.}
+\end{figure}
+
+\section{Evidence Interpretation and Reporting Notes}
+
+\begin{itemize}
+  \item \textbf{Portal access screenshot:} supports the reported portal-access outcome; it does not independently prove the server-side SQL-injection mechanism.
+  \item \textbf{PDF password screenshots:} support successful password recovery in the NetworkWalks tool; the recovered values are intentionally omitted from this report.
+  \item \textbf{PDF 3 metadata export:} supports the author, creator, and producer values; it does not establish the author's identity or organisational role.
+  \item \textbf{\texttt{robots.txt} screenshot:} supports the disclosure of path names; \texttt{robots.txt} is a crawler instruction file and is not an access-control mechanism.
+  \item \textbf{\texttt{/old/} directory screenshot:} supports public directory listing and disclosure of the SQL backup filename.
+  \item \textbf{SQL backup screenshots:} support the presence of \texttt{staff} and \texttt{shareholders} table definitions and sensitive field categories; record values are not reproduced in this report.
+\end{itemize}
+
+\section{Handling of Sensitive Evidence}
+
+The source screenshots and any retrieved files may contain patient-related, employee, or financial information. Preserve originals securely and limit access to the instructor or authorised reviewers. Do not publish raw patient reports, recovered passwords, personal identifiers, individual salary values, or shareholder record values in a public repository. If the training environment uses synthetic data, that should be stated only when confirmed by the programme or instructor.
+
+\vspace{1.2em}
+\begin{center}
+{\color{rulegray}\rule{0.4\textwidth}{0.5pt}}\\[0.4em]
+{\small\color{footgray}\textbf{End of Report}}
+\end{center}
+
+\end{document}

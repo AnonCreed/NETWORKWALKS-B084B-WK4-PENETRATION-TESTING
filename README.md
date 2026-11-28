@@ -10,7 +10,9 @@
 **Target:** https://medirozahospital.com  
 **Assessment Type:** Black-Box Penetration Test and Vulnerability Assessment  
 **Date:** 27 November 2026  
-**Status:** Evidence collection complete – final report pending
+**Status:** ✅ Complete – evidence and final VAPT report available
+
+**📄 Final report:** [Mediroza-Week4-VAPT-Report.pdf](M4-Report/Mediroza-Week4-VAPT-Report.pdf)
 
 ---
 
@@ -27,7 +29,7 @@ The project was divided into four milestones:
 | **M1 – Initial Access** | Patient portal access and identification of three protected PDF reports | ✅ Complete |
 | **M2 – Data Extraction** | PDF password recovery and document metadata inspection | ✅ Complete |
 | **M3 – Data Exposure** | Review of `robots.txt`, publicly accessible directories and an exposed SQL database backup | ✅ Complete |
-| **M4 – Reporting** | Final penetration testing report | ⏳ Report pending |
+| **M4 – Reporting** | Final penetration testing report | ✅ Complete |
 
 ---
 
@@ -139,7 +141,12 @@ The backup therefore exposed the structure and contents of confidential employee
 
 ### M4 – Penetration Testing Report
 
-A consolidated penetration testing report will be prepared covering:
+The consolidated VAPT report is available in the **`M4-Report/`** folder:
+
+- 📄 [Mediroza-Week4-VAPT-Report.pdf](M4-Report/Mediroza-Week4-VAPT-Report.pdf) – final report (15 pages)
+- 📝 [Mediroza-Week4-VAPT-Report.tex](M4-Report/Mediroza-Week4-VAPT-Report.tex) – editable LaTeX source
+
+The report covers:
 
 - Executive overview and assessment scope.
 - Tools and methodology.
@@ -148,7 +155,7 @@ A consolidated penetration testing report will be prepared covering:
 - Recommendations and remediation priorities.
 - Conclusion and evidence register.
 
-The final PDF will be added to the **`M4-Report/`** folder.
+The report uses sanitised copies of the password-recovery screenshots and cropped table-structure figures. Recovered passwords and record-level SQL values are withheld from the report; the original evidence remains in the M1–M3 folders.
 
 ---
 
@@ -157,12 +164,12 @@ The final PDF will be added to the **`M4-Report/`** folder.
 | # | Finding | Severity |
 |---|---|---|
 | 1 | Patient portal authentication behaviour consistent with possible SQL injection | **High – provisional** |
-| 2 | Public directory listing exposing the database backup filename | **High – provisional** |
-| 3 | Database backup containing staff and shareholder records | **Critical – provisional** |
-| 4 | Weak password protection on the PDF reports | **Medium – provisional** |
-| 5 | PDF document metadata disclosure (`j.malik`) | **Low – provisional** |
+| 2 | Weak password protection on the PDF reports | **Medium – provisional** |
+| 3 | PDF document metadata disclosure (`j.malik`) | **Low – provisional** |
+| 4 | Public directory listing exposing the SQL database backup | **Critical – provisional** |
+| 5 | Sensitive staff and shareholder data structures in the exposed backup | **High – subfinding of #4** |
 
-Risk ratings are qualitative and provisional, based on the available project evidence. The underlying server-side implementation and authenticity of displayed records were not independently verified.
+Risk ratings are qualitative and provisional, based on the available project evidence. The underlying server-side implementation and authenticity of displayed records were not independently verified. Finding #5 describes the data categories in the exposed backup and is not counted as a separate independent exposure from #4.
 
 ---
 
@@ -204,7 +211,15 @@ NETWORKWALKS-B084B-WK4-PENETRATION-TESTING/
 │   └── shareholder-table.png
 │
 ├── M4-Report/
-│   └── README.md          ← final VAPT report PDF to be added here
+│   ├── Mediroza-Week4-VAPT-Report.pdf
+│   ├── Mediroza-Week4-VAPT-Report.tex
+│   ├── README.md
+│   └── figures/
+│       ├── PDF1-Password-Recovery.png
+│       ├── PDF2-Password-Recovery.png
+│       ├── PDF3-Password-Recovery.png
+│       ├── staff-structure.png
+│       └── shareholder-structure.png
 │
 └── README.md
 ```
@@ -246,7 +261,7 @@ The Week 4 project provided practical experience in web application assessment, 
 
 The assessment highlighted the importance of secure authentication, proper backup storage, access control, and protection of confidential information.
 
-This repository documents the project milestones, collected evidence, and will host the final penetration testing report once completed.
+This repository documents the project milestones, collected evidence, and includes the final penetration testing report.
 
 ---
 
